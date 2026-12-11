@@ -284,15 +284,18 @@
 
     .featured .product-photo {
       min-height: 0;
-      padding: .4rem .75rem;
+      padding: .65rem .75rem;
       border-right: 0;
       border-bottom: 1px solid var(--line);
-      background: #f8eeed;
+      background: radial-gradient(ellipse at 50% 42%, #3c414b, #252931 58%, #1b1e24);
     }
 
     .featured .product-photo img {
-      width: 100%;
-      height: clamp(8rem, 39vw, 13rem);
+      width: auto;
+      height: clamp(9rem, 44vw, 13rem);
+      mix-blend-mode: normal;
+      /* Crop the white margin baked into the featured photo. */
+      clip-path: inset(3.1% 15% 3.1% 14.8%);
     }
 
     .featured-label {
@@ -426,6 +429,40 @@
       .product-details { padding: 1rem; }
     }
 
+    @media screen and (prefers-reduced-motion: no-preference) {
+      html { scroll-behavior: smooth; }
+
+      .hero .container, .jump-links, .featured, .offer.is-visible {
+        animation: catalog-appear .42s ease-out both;
+      }
+
+      .jump-links { animation-delay: .06s; }
+      .featured { animation-delay: .12s; }
+
+      .website-link, .jump-links a, .shop-now, .contact-links a {
+        transition: background-color .16s ease, border-color .16s ease,
+          color .16s ease, transform .16s ease;
+      }
+
+      .jump-links a:active, .shop-now:active { transform: scale(.98); }
+    }
+
+    @media screen and (hover: hover) and (prefers-reduced-motion: no-preference) {
+      .offer-grid .product-photo img { transition: transform .22s ease-out; }
+      .offer-grid .offer:hover .product-photo img { transform: scale(1.045); }
+    }
+
+    @keyframes catalog-appear {
+      from {
+        opacity: .82;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
     @media print {
       @page { size: A4; margin: 10mm; }
 
@@ -460,6 +497,8 @@
       }
 
       .featured .product-photo img, .product-photo img { height: 5.5rem; }
+
+      .featured .product-photo { background: #fff; }
 
       .product-details, .featured .product-details { padding: .6rem; }
 
@@ -660,5 +699,20 @@
       </nav>
     </div>
   </footer>
+  <script>
+    if ("IntersectionObserver" in window &&
+        window.matchMedia("(prefers-reduced-motion: no-preference)").matches) {
+      const observer = new IntersectionObserver((entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-visible");
+            observer.unobserve(entry.target);
+          }
+        }
+      }, { threshold: 0.15 });
+
+      document.querySelectorAll(".offer-grid .offer").forEach((offer) => observer.observe(offer));
+    }
+  </script>
 </body>
 </html>
